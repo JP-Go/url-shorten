@@ -1,10 +1,10 @@
-import { Module } from '@nestjs/common';
+import { Module, ValidationPipe } from '@nestjs/common';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { UsersModule } from './users/users.module';
 import { DrizzleModule } from './shared/infra/drizzle/drizzle.module';
 import { ConfigModule, ConfigService } from '@nestjs/config';
-import { users } from './users/infra/db/drizzle/schema';
+import { APP_PIPE } from '@nestjs/core';
 
 @Module({
   imports: [
@@ -15,7 +15,6 @@ import { users } from './users/infra/db/drizzle/schema';
           connection: {
             connectionString: configService.get<string>('DATABASE_URL'),
           },
-          schema: { users },
         };
       },
       inject: [ConfigService],
@@ -23,6 +22,12 @@ import { users } from './users/infra/db/drizzle/schema';
     UsersModule,
   ],
   controllers: [AppController],
-  providers: [AppService],
+  providers: [
+    AppService,
+    {
+      provide: APP_PIPE,
+      useClass: ValidationPipe,
+    },
+  ],
 })
 export class AppModule {}

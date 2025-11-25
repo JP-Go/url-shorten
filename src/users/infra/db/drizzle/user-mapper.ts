@@ -3,7 +3,7 @@ import { UserModel } from './schema';
 
 export class DrizzleUserMapper {
   static toDomain(model: UserModel): User | null {
-    if (model === null) {
+    if (!model) {
       return null;
     }
     return User.fromPersistence(model);

@@ -3,7 +3,7 @@ import { User } from 'src/users/domain/entities/user.entity';
 import { UserRepository } from 'src/users/domain/repositories/user.repository';
 import { users } from './schema';
 import { DrizzleUserMapper } from './user-mapper';
-import { eq, isNull } from 'drizzle-orm';
+import { and, eq, isNull } from 'drizzle-orm';
 
 export class DrizzleUserRepository implements UserRepository {
   constructor(@InjectDb() private readonly drizzle: DrizzleClient) {}
@@ -14,11 +14,11 @@ export class DrizzleUserRepository implements UserRepository {
         ...DrizzleUserMapper.toPersistence(user),
       })
       .onConflictDoUpdate({
-        target: users.id,
+        target: users.email,
         set: {
-          email: user.email,
           password: user.password,
           updatedAt: new Date(),
+          deletedAt: null,
         },
       })
       .returning();
@@ -37,7 +37,7 @@ export class DrizzleUserRepository implements UserRepository {
     const [dbUser] = await this.drizzle
       .select()
       .from(users)
-      .where(eq(users.id, userId));
+      .where(and(eq(users.id, userId), isNull(users.deletedAt)));
     return DrizzleUserMapper.toDomain(dbUser);
   }
 
